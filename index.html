@@ -198,6 +198,11 @@
           <i data-lucide="package" class="w-4 h-4"></i>
           <span>الأصناف والأسعار</span>
         </button>
+        <button onclick="switchTab('low-stock')" data-nav="low-stock" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition text-slate-300 hover:bg-slate-700">
+          <i data-lucide="triangle-alert" class="w-4 h-4"></i>
+          <span>النواقص</span>
+          <span data-low-badge style="display:none" class="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold items-center justify-center leading-none"></span>
+        </button>
         <button onclick="switchTab('purchases')" data-nav="purchases" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition text-slate-300 hover:bg-slate-700">
           <i data-lucide="truck" class="w-4 h-4"></i>
           <span>المشتريات</span>
@@ -339,9 +344,6 @@
           <button onclick="enableNotifications()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold py-2.5 rounded-xl">🔔 فعّل تنبيهات المتصفح للتذكير</button>
         </div>
       </div>
-
-      <!-- Low Stock Alert -->
-      <div id="low-stock-alert" class="hidden"></div>
 
       <!-- Salons With Pending Balance -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
@@ -749,6 +751,21 @@
     </section>
 
     <!-- ==================== PURCHASES VIEW (المشتريات والموردين) ==================== -->
+    <!-- ==================== LOW STOCK VIEW ==================== -->
+    <section id="view-low-stock" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+            <i data-lucide="triangle-alert" class="w-5 h-5 text-amber-600"></i>
+            <span>أصناف قربت تخلص</span>
+          </h2>
+          <span id="low-stock-count-badge" class="text-xs font-extrabold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">0 صنف</span>
+        </div>
+        <p id="low-stock-hint" class="text-xs font-bold text-slate-500 mt-1.5"></p>
+      </div>
+      <div id="low-stock-list" class="space-y-4"></div>
+    </section>
+
     <section id="view-purchases" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
         <div>
@@ -819,6 +836,13 @@
       <button onclick="switchTab('products')" data-mobile-nav="products" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
         <i data-lucide="package" class="w-5 h-5"></i>
         <span class="text-[11px]">الأصناف</span>
+      </button>
+      <button onclick="switchTab('low-stock')" data-mobile-nav="low-stock" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
+        <span class="relative inline-block">
+          <i data-lucide="triangle-alert" class="w-5 h-5"></i>
+          <span data-low-badge style="display:none" class="absolute -top-1.5 -right-2.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold items-center justify-center leading-none"></span>
+        </span>
+        <span class="text-[11px]">النواقص</span>
       </button>
       <button onclick="switchTab('purchases')" data-mobile-nav="purchases" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
         <i data-lucide="truck" class="w-5 h-5"></i>
@@ -1695,7 +1719,7 @@
 
     // Navigation Tab Switching
     function switchTab(tabName) {
-      const views = ['dashboard', 'new-order', 'orders', 'returns', 'payment', 'salons', 'products', 'purchases', 'suppliers'];
+      const views = ['dashboard', 'new-order', 'orders', 'returns', 'payment', 'salons', 'products', 'low-stock', 'purchases', 'suppliers'];
       views.forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
@@ -3626,31 +3650,59 @@
     }
 
     function renderLowStockAlert() {
-      const box = document.getElementById('low-stock-alert');
-      if (!box) return;
       const low = appData.products
-        .filter(p => hasStock(p) && p.stock <= LOW_STOCK_THRESHOLD)
-        .sort((a, b) => a.stock - b.stock);
+        .filter(p => hasStock(p) && Number(p.stock) <= LOW_STOCK_THRESHOLD)
+        .sort((a, b) => Number(a.stock) - Number(b.stock) || String(a.name).localeCompare(String(b.name), 'ar'));
+
+      // عدّاد صغير على تبويب "النواقص" (موبايل + ديسكتوب)
+      document.querySelectorAll('[data-low-badge]').forEach(b => {
+        b.textContent = low.length > 99 ? '99+' : String(low.length);
+        b.style.display = low.length ? 'inline-flex' : 'none';
+      });
+
+      const list = document.getElementById('low-stock-list');
+      if (!list) return;
+      const countBadge = document.getElementById('low-stock-count-badge');
+      if (countBadge) countBadge.textContent = `${low.length} صنف`;
+      const hint = document.getElementById('low-stock-hint');
+      if (hint) hint.textContent = `الأصناف اللي كميتها ${LOW_STOCK_THRESHOLD} أو أقل. دوس على القلم لتعديل الكمية بعد ما تشتري.`;
+
       if (low.length === 0) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
+        list.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-8 text-center">
+            <p class="text-3xl mb-2">✅</p>
+            <p class="font-extrabold text-sm text-navy-900">مفيش أصناف قربت تخلص</p>
+            <p class="text-xs font-bold text-slate-400 mt-1">كل الأصناف المتابَعة كميتها كويسة</p>
+          </div>`;
         return;
       }
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4">
-          <div class="flex items-center gap-2 mb-2.5">
-            <i data-lucide="triangle-alert" class="w-5 h-5 text-amber-600"></i>
-            <h3 class="font-extrabold text-sm text-amber-800">تنبيه: أصناف قربت تخلص</h3>
-          </div>
-          <div class="space-y-1.5">
-            ${low.map(p => `
-              <div class="flex items-center justify-between text-sm font-bold">
-                <span class="text-navy-900">${p.name}</span>
-                <span class="${p.stock <= 0 ? 'text-rose-600' : 'text-amber-700'}">${p.stock <= 0 ? 'خلص' : 'باقي ' + p.stock}</span>
-              </div>`).join('')}
+
+      const row = (p, out) => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <p class="font-bold text-sm text-navy-900 min-w-0 break-words">${p.name}</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="min-w-[4rem] text-center text-xs font-extrabold px-2.5 py-1 rounded-lg ${out ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'}">${out ? 'خلص' : 'باقي ' + p.stock}</span>
+            <button onclick="editProduct('${p.id}')" class="text-slate-500 hover:text-primary-600 hover:bg-primary-50 p-2 rounded-xl" title="تعديل الكمية">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>`;
+
+      const group = (title, headClass, items, out) => items.length ? `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between ${headClass}">
+            <h3 class="font-extrabold text-sm">${title}</h3>
+            <span class="text-xs font-extrabold">${items.length} صنف</span>
+          </div>
+          <div class="divide-y divide-slate-100">${items.map(p => row(p, out)).join('')}</div>
+        </div>` : '';
+
+      const outItems = low.filter(p => Number(p.stock) <= 0);
+      const nearItems = low.filter(p => Number(p.stock) > 0);
+      list.innerHTML =
+        group('خلصت خالص', 'bg-rose-50 text-rose-800', outItems, true) +
+        group('قربت تخلص', 'bg-amber-50 text-amber-800', nearItems, false);
+      lucide.createIcons();
     }
 
     function editProduct(id) {
