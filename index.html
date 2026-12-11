@@ -2,11 +2,13 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tessdata.projectnaptha.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>أبو ياسين</title>
   
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   
   <!-- Google Fonts: Cairo & Tajawal for clean Arabic readability -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@1.82.0/dist/umd/lucide.min.js" integrity="sha384-lTvCvhzrawxqErQhhTLFaLDJWXCN04bDuTu6mUHH87XNTXtLEpZR4llgUPQld/i6" crossorigin="anonymous"></script>
 
   <script>
     tailwind.config = {
@@ -1539,7 +1541,7 @@
       if (user.length < 3) return showError('اسم المستخدم لازم يكون 3 حروف على الأقل');
       if (pass.length < 6) return showError('كلمة السر لازم تكون 6 حروف على الأقل');
       if (pass !== $('auth-pass2').value) return showError('كلمتين السر مش متطابقتين');
-      const salt = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const salt = Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
       const h = await makeHash(salt, user, pass);
       cred = { u: user, s: salt, h };
       sset(localStorage, AUTH_KEY, JSON.stringify(cred));
@@ -1584,7 +1586,7 @@
     const STORAGE_KEY = 'barber_dist_app_v1';
 
     // Starting data (loaded only when this device has no saved data yet)
-    const getInitialDemoData = () => JSON.parse("{\n  \"salons\": [\n    {\n      \"id\": \"s_1795403967842\",\n      \"name\": \"محمد عبدو صالون\",\n      \"area\": \"لوران\",\n      \"phone\": \"\",\n      \"balance\": 2600,\n      \"lastTxDate\": \"2026-11-23\"\n    },\n    {\n      \"id\": \"s_1795403976382\",\n      \"name\": \"نوح\",\n      \"area\": \"ميامي\",\n      \"phone\": \"\",\n      \"balance\": 0,\n      \"lastTxDate\": \"2026-11-23\"\n    },\n    {\n      \"id\": \"s_1795403986978\",\n      \"name\": \"Bross\",\n      \"area\": \"ميامي\",\n      \"phone\": \"\",\n      \"balance\": 0,\n      \"lastTxDate\": \"2026-11-23\"\n    },\n    {\n      \"id\": \"s_1795403993270\",\n      \"name\": \"السيد\",\n      \"area\": \"ميامي\",\n      \"phone\": \"\",\n      \"balance\": 0,\n      \"lastTxDate\": \"2026-11-23\"\n    }\n  ],\n  \"products\": [\n    {\n      \"id\": \"p_1795404037566\",\n      \"name\": \"فوط قص\",\n      \"stock\": 0,\n      \"cost\": 500,\n      \"price\": 600\n    },\n    {\n      \"id\": \"p_1795404053784\",\n      \"name\": \"امشاط\",\n      \"stock\": 9,\n      \"cost\": 30,\n      \"price\": 40\n    },\n    {\n      \"id\": \"p_1795404062846\",\n      \"name\": \"مراية\",\n      \"stock\": 0,\n      \"cost\": 500,\n      \"price\": 600\n    },\n    {\n      \"id\": \"p_1795404069954\",\n      \"name\": \"كرسي\",\n      \"stock\": 3,\n      \"cost\": 1000,\n      \"price\": 2000\n    },\n    {\n      \"id\": \"p_1795404130146_0\",\n      \"name\": \"سشوار\",\n      \"stock\": 5,\n      \"cost\": 200,\n      \"price\": 300\n    }\n  ],\n  \"transactions\": [\n    {\n      \"id\": \"tx_1795404182276\",\n      \"type\": \"order\",\n      \"salonId\": \"s_1795403967842\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404182276,\n      \"items\": [\n        {\n          \"name\": \"فوط قص\",\n          \"qty\": 6,\n          \"price\": 600,\n          \"productId\": \"p_1795404037566\"\n        },\n        {\n          \"name\": \"مراية\",\n          \"qty\": 1,\n          \"price\": 600,\n          \"productId\": \"p_1795404062846\"\n        },\n        {\n          \"name\": \"كرسي\",\n          \"qty\": 2,\n          \"price\": 2000,\n          \"productId\": \"p_1795404069954\"\n        }\n      ],\n      \"totalAmount\": 8200,\n      \"paidAmount\": 4100,\n      \"debtAdded\": 4100,\n      \"note\": \"\"\n    },\n    {\n      \"id\": \"tx_1795404237784\",\n      \"type\": \"order\",\n      \"salonId\": \"s_1795403976382\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404237784,\n      \"items\": [\n        {\n          \"name\": \"امشاط\",\n          \"qty\": 1,\n          \"price\": 40,\n          \"productId\": \"p_1795404053784\"\n        },\n        {\n          \"name\": \"سشوار\",\n          \"qty\": 1,\n          \"price\": 300,\n          \"productId\": \"p_1795404130146_0\"\n        }\n      ],\n      \"totalAmount\": 340,\n      \"paidAmount\": 340,\n      \"debtAdded\": 0,\n      \"note\": \"\"\n    },\n    {\n      \"id\": \"tx_1795404248199\",\n      \"type\": \"order\",\n      \"salonId\": \"s_1795403967842\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404248199,\n      \"items\": [\n        {\n          \"name\": \"مبلغ إضافي\",\n          \"qty\": 1,\n          \"price\": 500\n        }\n      ],\n      \"totalAmount\": 500,\n      \"paidAmount\": 0,\n      \"debtAdded\": 500,\n      \"note\": \"\"\n    },\n    {\n      \"id\": \"tx_1795404299194\",\n      \"type\": \"order\",\n      \"salonId\": \"s_1795403976382\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404299194,\n      \"items\": [\n        {\n          \"name\": \"فوط قص\",\n          \"qty\": 6,\n          \"price\": 600,\n          \"productId\": \"p_1795404037566\"\n        },\n        {\n          \"name\": \"مراية\",\n          \"qty\": 3,\n          \"price\": 600,\n          \"productId\": \"p_1795404062846\"\n        }\n      ],\n      \"totalAmount\": 5400,\n      \"paidAmount\": 5400,\n      \"debtAdded\": 0,\n      \"note\": \"\"\n    },\n    {\n      \"id\": \"tx_1795404311302\",\n      \"type\": \"payment\",\n      \"salonId\": \"s_1795403967842\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404311302,\n      \"paidAmount\": 2000,\n      \"note\": \"\"\n    }\n  ],\n  \"suppliers\": [\n    {\n      \"id\": \"sup_1795404003758\",\n      \"name\": \"احمد سعد\",\n      \"phone\": \"\",\n      \"balance\": 0\n    },\n    {\n      \"id\": \"sup_1795404016965\",\n      \"name\": \"اسامه صبحي\",\n      \"phone\": \"\",\n      \"balance\": 0\n    }\n  ],\n  \"purchases\": [\n    {\n      \"id\": \"pur_1795404094768\",\n      \"type\": \"purchase\",\n      \"supplierId\": \"sup_1795404003758\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404094768,\n      \"items\": [\n        {\n          \"name\": \"فوط قص\",\n          \"qty\": 3,\n          \"price\": 500\n        }\n      ],\n      \"totalAmount\": 1500,\n      \"paidAmount\": 1500,\n      \"debtAdded\": 0,\n      \"note\": \"\"\n    },\n    {\n      \"id\": \"pur_1795404130146\",\n      \"type\": \"purchase\",\n      \"supplierId\": \"sup_1795404016965\",\n      \"date\": \"2026-11-23\",\n      \"timestamp\": 1795404130146,\n      \"items\": [\n        {\n          \"name\": \"سشوار\",\n          \"qty\": 6,\n          \"price\": 200\n        }\n      ],\n      \"totalAmount\": 1200,\n      \"paidAmount\": 1200,\n      \"debtAdded\": 0,\n      \"note\": \"\"\n    }\n  ],\n  \"schedule\": []\n}");
+    const getInitialDemoData = () => JSON.parse("{\n  \"salons\": [],\n  \"products\": [\n    {\n      \"id\": \"p_1795404037566\",\n      \"name\": \"فوط قص\",\n      \"stock\": 0,\n      \"cost\": 500,\n      \"price\": 600\n    },\n    {\n      \"id\": \"p_1795404053784\",\n      \"name\": \"امشاط\",\n      \"stock\": 9,\n      \"cost\": 30,\n      \"price\": 40\n    },\n    {\n      \"id\": \"p_1795404062846\",\n      \"name\": \"مراية\",\n      \"stock\": 0,\n      \"cost\": 500,\n      \"price\": 600\n    },\n    {\n      \"id\": \"p_1795404069954\",\n      \"name\": \"كرسي\",\n      \"stock\": 3,\n      \"cost\": 1000,\n      \"price\": 2000\n    },\n    {\n      \"id\": \"p_1795404130146_0\",\n      \"name\": \"سشوار\",\n      \"stock\": 5,\n      \"cost\": 200,\n      \"price\": 300\n    }\n  ],\n  \"transactions\": [],\n  \"suppliers\": [],\n  \"purchases\": [],\n  \"schedule\": []\n}");
 
     // Global State
     let appData = { salons: [], products: [], transactions: [] };
@@ -1746,6 +1748,36 @@
         (undoHTML ? `<p class="text-[11px] font-extrabold text-amber-700 px-1">خطوات تقدر ترجع عنها (الأحدث فوق)</p>${undoHTML}` : `<p class="text-center text-sm text-slate-400 font-bold py-6">مفيش خطوات مسجلة لسه</p>`);
     }
 
+    // ===== حماية: تنضيف البيانات من أي كود HTML/JS (XSS) =====
+    const _CL = { '<': '＜', '>': '＞', '"': '”', "'": '’', '`': '´', '\\': '＼' };
+    const _LISTS = ['salons', 'products', 'transactions', 'suppliers', 'purchases', 'schedule'];
+    function sanitizeData(v, key, depth) {
+      depth = depth || 0;
+      if (depth > 12) return null;
+      if (typeof v === 'string') {
+        if (key === 'id' || /Ids?$/.test(key || '')) return v.replace(/[^\w\u0600-\u06FF.:\- ]/g, '').slice(0, 80);
+        return v.replace(/[<>"'`\\]/g, c => _CL[c]);
+      }
+      if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = sanitizeData(v[i], key, depth + 1); return v; }
+      if (v && typeof v === 'object') {
+        Object.keys(v).forEach(k => {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') { delete v[k]; return; }
+          v[k] = sanitizeData(v[k], k, depth + 1);
+        });
+      }
+      return v;
+    }
+    function validateBackup(p) {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+      if (!Array.isArray(p.salons) || !Array.isArray(p.transactions)) return null;
+      for (const k of _LISTS) {
+        if (p[k] === undefined) continue;
+        if (!Array.isArray(p[k])) return null;
+        p[k] = p[k].filter(x => x && typeof x === 'object' && !Array.isArray(x));
+      }
+      return sanitizeData(p);
+    }
+
     function loadAppData() {
       const raw = localStorage.getItem(STORAGE_KEY);
       try { undoStack = JSON.parse(localStorage.getItem(UNDO_KEY) || '[]'); } catch (e) { undoStack = []; }
@@ -1754,7 +1786,7 @@
       if (!Array.isArray(redoStack)) redoStack = [];
       if (raw) {
         try {
-          appData = JSON.parse(raw);
+          appData = sanitizeData(JSON.parse(raw));
         } catch (e) {
           appData = getInitialDemoData();
         }
@@ -1780,6 +1812,7 @@
     }
 
     function saveAppData() {
+      sanitizeData(appData);
       const json = JSON.stringify(appData);
       if (lastSavedJSON !== null && json !== lastSavedJSON) {
         undoStack.push({ label: describeChange(lastSavedJSON, json), before: lastSavedJSON, ts: Date.now() });
@@ -5414,11 +5447,12 @@
     function importBackupJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { showToast('الملف كبير زيادة عن اللزوم'); event.target.value = ''; return; }
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.salons) && Array.isArray(parsed.transactions)) {
+          let parsed = JSON.parse(e.target.result);
+          if ((parsed = validateBackup(parsed))) {
             appData = parsed;
             ensureSupplierData();
             saveAppData();

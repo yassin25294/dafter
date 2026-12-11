@@ -1,4 +1,4 @@
-const CACHE = 'dafter-v14';
+const CACHE = 'dafter-v15';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json'])).then(() => self.skipWaiting()));
 });
