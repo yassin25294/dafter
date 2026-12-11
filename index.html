@@ -190,6 +190,10 @@
           <i data-lucide="banknote" class="w-4 h-4"></i>
           <span>تحصيل فلوس</span>
         </button>
+        <button onclick="switchTab('safe')" data-nav="safe" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition text-slate-300 hover:bg-slate-700">
+          <i data-lucide="vault" class="w-4 h-4"></i>
+          <span>الخزنة</span>
+        </button>
         <button onclick="switchTab('salons')" data-nav="salons" class="nav-btn flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm transition text-slate-300 hover:bg-slate-700">
           <i data-lucide="store" class="w-4 h-4"></i>
           <span>الصالونات</span>
@@ -237,7 +241,7 @@
         <!-- Today's Collections -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex items-center justify-between">
           <div>
-            <p class="text-xs font-bold text-slate-500 mb-1">تحصيل النهاردة (كاش + سداد)</p>
+            <p class="text-xs font-bold text-slate-500 mb-1">تحصيل النهاردة (كاش + فيزا + سداد)</p>
             <p id="stat-today-cash" class="text-2xl sm:text-3xl font-extrabold text-primary-600">0 <span class="text-sm font-bold">ج.م</span></p>
           </div>
           <div class="bg-primary-50 p-3 rounded-2xl text-primary-600">
@@ -483,10 +487,22 @@
               <label class="text-sm font-bold text-slate-800">المدفوع كاش دلوقتي (ج.م):</label>
               <div class="flex gap-1.5">
                 <button type="button" onclick="setOrderPaidFull()" class="text-xs bg-primary-600 text-white font-bold px-2.5 py-1 rounded-lg active:scale-95">كاش بالكامل</button>
+                <button type="button" onclick="setOrderVisaFull()" class="text-xs bg-sky-600 text-white font-bold px-2.5 py-1 rounded-lg active:scale-95">فيزا بالكامل</button>
                 <button type="button" onclick="setOrderPaidZero()" class="text-xs bg-amber-500 text-white font-bold px-2.5 py-1 rounded-lg active:scale-95">آجل بالكامل (0)</button>
               </div>
             </div>
             <input type="number" id="order-paid-amount" oninput="recalcOrderTotals()" placeholder="0" min="0" step="any" class="w-full bg-white border-2 border-primary-400 rounded-xl px-4 py-3 text-xl font-extrabold text-primary-700 outline-none" />
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between mb-1.5 gap-2">
+              <label for="order-visa-amount" class="text-sm font-bold text-slate-800">المدفوع فيزا (ج.م):</label>
+              <span class="text-[10px] font-bold text-slate-400">مثال: فودافون كاش / انستا باي</span>
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              <input type="number" id="order-visa-amount" oninput="recalcOrderTotals()" placeholder="0" min="0" step="any" class="col-span-3 w-full bg-white border-2 border-sky-400 rounded-xl px-4 py-3 text-xl font-extrabold text-sky-700 outline-none focus:border-sky-600" />
+              <input type="text" id="order-visa-note" placeholder="فودافون كاش / انستا باي" class="col-span-2 w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-[11px] font-semibold outline-none focus:border-sky-500" />
+            </div>
           </div>
 
           <div class="flex items-center justify-between pt-2 border-t border-primary-200/80">
@@ -541,6 +557,15 @@
         <div>
           <label class="block text-sm font-bold text-slate-700 mb-1.5">المبلغ المحصل (ج.م) *</label>
           <input type="number" id="payment-amount" placeholder="اكتب المبلغ اللي استلمته..." min="1" step="any" class="w-full bg-slate-50 border-2 border-slate-300 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-3.5 text-2xl font-extrabold text-primary-700 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1.5">طريقة الدفع</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="pay-method-cash" onclick="setPayMethod('cash')" class="py-2.5 rounded-xl border-2 border-primary-600 bg-primary-600 text-white font-extrabold text-sm">كاش</button>
+            <button type="button" id="pay-method-visa" onclick="setPayMethod('visa')" class="py-2 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-extrabold text-sm leading-tight">فيزا<span class="block text-[10px] font-bold opacity-70">فودافون كاش / انستا باي</span></button>
+          </div>
+          <input type="text" id="payment-visa-note" placeholder="مثال: فودافون كاش / انستا باي" class="hidden mt-2 w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:border-sky-500" />
         </div>
 
         <div>
@@ -668,7 +693,7 @@
           <button type="button" data-period="week" onclick="setOrdersPeriod('week')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold">آخر 7 أيام</button>
           <button type="button" data-period="month" onclick="setOrdersPeriod('month')" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold">الشهر ده</button>
         </div>
-        <div id="orders-summary" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"></div>
+        <div id="orders-summary" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center"></div>
       </div>
       <div id="orders-list" class="space-y-3"></div>
     </section>
@@ -766,6 +791,24 @@
       <div id="low-stock-list" class="space-y-4"></div>
     </section>
 
+    <!-- ==================== SAFE (الخزنة) VIEW ==================== -->
+    <section id="view-safe" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+            <i data-lucide="vault" class="w-5 h-5 text-primary-600"></i>
+            <span>الخزنة</span>
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <input type="date" id="safe-date" onchange="renderSafe()" class="bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none" />
+            <button type="button" onclick="document.getElementById('safe-date').value = localDateISO(); renderSafe()" class="text-xs font-extrabold bg-navy-900 text-white px-3 py-2 rounded-xl">النهاردة</button>
+          </div>
+        </div>
+        <p id="safe-day-label" class="text-xs font-bold text-slate-500"></p>
+      </div>
+      <div id="safe-body" class="space-y-4"></div>
+    </section>
+
     <section id="view-purchases" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
         <div>
@@ -828,6 +871,10 @@
       <button onclick="switchTab('payment')" data-mobile-nav="payment" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
         <i data-lucide="banknote" class="w-5 h-5"></i>
         <span class="text-[11px]">تحصيل</span>
+      </button>
+      <button onclick="switchTab('safe')" data-mobile-nav="safe" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
+        <i data-lucide="vault" class="w-5 h-5"></i>
+        <span class="text-[11px]">الخزنة</span>
       </button>
       <button onclick="switchTab('salons')" data-mobile-nav="salons" class="mobile-nav-btn flex-1 min-w-[4.4rem] shrink-0 flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold">
         <i data-lucide="store" class="w-5 h-5"></i>
@@ -1067,6 +1114,15 @@
           <input type="date" id="pur-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold outline-none" />
         </div>
       </div>
+      <div class="rounded-xl border-2 border-dashed border-primary-500/50 bg-primary-50 p-2.5">
+        <p class="text-[11px] font-extrabold text-primary-700 mb-2">عندك فاتورة ورق؟ صوّرها والأصناف تتقرا لوحدها، وتراجعها قبل ما تتسجل</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="document.getElementById('pur-scan-cam').click()" class="bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5"><i data-lucide="camera" class="w-4 h-4"></i><span>صوّر الفاتورة</span></button>
+          <button type="button" onclick="document.getElementById('pur-scan-file').click()" class="bg-white border border-primary-600 text-primary-700 font-extrabold py-2.5 rounded-xl text-sm flex items-center justify-center gap-1.5"><i data-lucide="image" class="w-4 h-4"></i><span>من المعرض</span></button>
+        </div>
+        <input type="file" id="pur-scan-cam" accept="image/*" capture="environment" class="hidden" onchange="onInvoiceFile(this)" />
+        <input type="file" id="pur-scan-file" accept="image/*" class="hidden" onchange="onInvoiceFile(this)" />
+      </div>
       <div class="bg-slate-50 rounded-xl p-2.5 space-y-2 border border-slate-200">
         <input type="text" id="pur-item-name" list="pur-products-list" oninput="onPurchaseNameInput()" autocomplete="off" placeholder="اشتريت إيه؟ (اسم الصنف)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold outline-none" />
         <datalist id="pur-products-list"></datalist>
@@ -1092,6 +1148,34 @@
       <div class="flex gap-2 pt-1">
         <button onclick="savePurchase()" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl">حفظ المشتريات</button>
         <button onclick="closeModal('modal-purchase')" class="px-4 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: مراجعة الفاتورة المصورة ==================== -->
+  <div id="modal-scan" class="hidden fixed inset-0 bg-slate-900/70 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-3 max-h-[94vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-extrabold text-navy-900">مراجعة الفاتورة</h3>
+        <button onclick="closeScanModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-500"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex gap-3 items-center">
+        <img id="scan-preview" alt="" class="w-20 h-20 object-cover rounded-xl border border-slate-200 bg-slate-100 shrink-0" />
+        <div class="min-w-0 flex-1">
+          <p id="scan-status" class="text-sm font-extrabold text-navy-900">جاري التجهيز...</p>
+          <div id="scan-bar-wrap" class="mt-2 h-2 bg-slate-100 rounded-full overflow-hidden"><div id="scan-bar" class="h-full bg-primary-600 transition-all" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div id="scan-result" class="hidden space-y-2">
+        <p class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">القراءة الآلية ممكن تغلط في الأسماء والأرقام، راجع كل صنف وعدّله. مفيش حاجة هتتسجل غير لما تدوس "ضيف للمشتريات" وبعدين "حفظ المشتريات".</p>
+        <div id="scan-rows" class="space-y-2"></div>
+        <button type="button" onclick="scanAddEmptyRow()" class="w-full bg-slate-100 text-slate-700 font-bold py-2 rounded-xl text-sm">+ صف فاضي</button>
+        <div class="font-extrabold text-navy-900 text-sm">إجمالي الأصناف: <span id="scan-total">0</span> ج.م</div>
+        <details class="text-xs"><summary class="font-bold text-slate-500 cursor-pointer">النص اللي اتقرا من الصورة</summary><pre id="scan-raw" class="whitespace-pre-wrap bg-slate-50 border border-slate-200 rounded-xl p-2 mt-1 text-[11px] text-slate-600" dir="auto"></pre></details>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="scan-confirm" onclick="confirmScanRows()" class="hidden flex-1 bg-primary-600 hover:bg-primary-700 text-white font-extrabold py-3 rounded-xl">ضيف للمشتريات</button>
+        <button onclick="closeScanModal()" class="px-4 py-3 bg-slate-100 text-slate-700 font-bold rounded-xl">إلغاء</button>
       </div>
     </div>
   </div>
@@ -1345,6 +1429,16 @@
           <div class="min-w-0">
             <label for="oe-paid" class="block text-xs font-bold text-slate-600 mb-1">المدفوع كاش (ج.م)</label>
             <input type="number" id="oe-paid" min="0" step="any" oninput="oeRecalc()" placeholder="0" class="w-full bg-white border-2 border-primary-500 rounded-xl px-3 py-2.5 text-base font-extrabold text-primary-700 outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-5 gap-2">
+          <div class="col-span-2 min-w-0">
+            <label for="oe-visa" class="block text-xs font-bold text-slate-600 mb-1">المدفوع فيزا (ج.م)</label>
+            <input type="number" id="oe-visa" min="0" step="any" oninput="oeRecalc()" placeholder="0" class="w-full bg-white border-2 border-sky-400 rounded-xl px-3 py-2.5 text-base font-extrabold text-sky-700 outline-none" />
+          </div>
+          <div class="col-span-3 min-w-0">
+            <label for="oe-visa-note" class="block text-[10px] font-bold text-slate-400 mb-1 pt-1">مثال: فودافون كاش / انستا باي</label>
+            <input type="text" id="oe-visa-note" placeholder="فودافون كاش / انستا باي" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 text-xs font-semibold outline-none" />
           </div>
         </div>
         <div id="oe-totals" class="bg-emerald-50/70 border-2 border-primary-100 rounded-2xl p-3 space-y-1.5 text-sm font-bold"></div>
@@ -1719,7 +1813,7 @@
 
     // Navigation Tab Switching
     function switchTab(tabName) {
-      const views = ['dashboard', 'new-order', 'orders', 'returns', 'payment', 'salons', 'products', 'low-stock', 'purchases', 'suppliers'];
+      const views = ['dashboard', 'new-order', 'orders', 'returns', 'payment', 'salons', 'products', 'low-stock', 'safe', 'purchases', 'suppliers'];
       views.forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
@@ -1762,6 +1856,7 @@
       renderReturnsView();
       renderProductsList();
       renderLowStockAlert();
+      renderSafe();
       renderPurchasesView();
       renderScheduleCard();
       if (!document.getElementById('modal-schedule').classList.contains('hidden')) renderScheduleModal();
@@ -1770,6 +1865,18 @@
     }
 
     // ==================== 1. DASHBOARD LOGIC ====================
+    // ---- طرق الدفع: paidAmount = كاش + فيزا (المنطق القديم للحسابات زي ما هو)، و visaAmount هو جزء الفيزا
+    function txVisa(t) { const p = Number(t && t.paidAmount) || 0; return Math.min(p, Math.max(0, Number(t && t.visaAmount) || 0)); }
+    function txCash(t) { return Math.max(0, (Number(t && t.paidAmount) || 0) - txVisa(t)); }
+    function visaTag(t) {
+      return txVisa(t) > 0
+        ? ` <span class="inline-block text-[10px] font-extrabold text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded align-middle">فيزا${t.visaNote ? ' • ' + esc(t.visaNote) : ''}</span>` : '';
+    }
+    function paidFullLabel(t) {
+      const v = txVisa(t), c = txCash(t);
+      return v > 0 ? (c > 0 ? 'كاش + فيزا' : 'فيزا بالكامل') : 'كاش بالكامل';
+    }
+
     function renderDashboard() {
       const todayStr = localDateISO();
 
@@ -1889,7 +1996,7 @@
                 <div class="text-left">
                   ${tx.debtAdded > 0 
                     ? `<span class="text-xs font-extrabold text-rose-600 bg-rose-50 px-2 py-1 rounded-lg">+${formatMoney(tx.debtAdded)} آجل</span>`
-                    : `<span class="text-xs font-extrabold text-primary-600 bg-primary-50 px-2 py-1 rounded-lg">كاش بالكامل</span>`
+                    : `<span class="text-xs font-extrabold text-primary-600 bg-primary-50 px-2 py-1 rounded-lg">${paidFullLabel(tx)}</span>`
                   }
                 </div>
               </div>
@@ -1902,7 +2009,7 @@
                     <i data-lucide="banknote" class="w-4 h-4"></i>
                   </div>
                   <div>
-                    <p class="font-bold text-navy-900">تحصيل فلوس - ${salonName}</p>
+                    <p class="font-bold text-navy-900">تحصيل فلوس - ${salonName}${visaTag(tx)}</p>
                     <p class="text-xs text-slate-400">${tx.date} ${tx.note ? `• ${tx.note}` : ''}</p>
                   </div>
                 </div>
@@ -2044,6 +2151,8 @@
     function clearOrderDraft() {
       currentOrderItems = [];
       document.getElementById('order-paid-amount').value = '';
+      document.getElementById('order-visa-amount').value = '';
+      document.getElementById('order-visa-note').value = '';
       document.getElementById('order-discount').value = '';
       document.getElementById('order-note').value = '';
       renderOrderItems();
@@ -2107,25 +2216,42 @@
       }
 
       const paidEl = document.getElementById('order-paid-amount');
+      const visaEl = document.getElementById('order-visa-amount');
       paidEl.max = total;
-      let paidVal = parseFloat(paidEl.value) || 0;
-      if (paidVal > total) {
-        paidVal = total;
+      visaEl.max = total;
+      let cashVal = Math.max(0, parseFloat(paidEl.value) || 0);
+      let visaVal = Math.max(0, parseFloat(visaEl.value) || 0);
+      if (cashVal > total) {
+        cashVal = total;
         paidEl.value = total;
         showToast('المدفوع مينفعش يزيد عن إجمالي الأوردر');
       }
-      const remaining = Math.max(0, total - paidVal);
+      if (cashVal + visaVal > total + 1e-9) {
+        visaVal = Math.max(0, total - cashVal);
+        visaEl.value = visaVal || '';
+        showToast('كاش + فيزا مينفعش يزيدوا عن إجمالي الأوردر');
+      }
+      const remaining = Math.max(0, total - cashVal - visaVal);
       document.getElementById('order-remaining-debt').textContent = `${formatMoney(remaining)} ج.م`;
     }
 
     function setOrderPaidFull() {
       const total = getOrderGrandTotal();
       document.getElementById('order-paid-amount').value = total;
+      document.getElementById('order-visa-amount').value = '';
+      recalcOrderTotals();
+    }
+
+    function setOrderVisaFull() {
+      const total = getOrderGrandTotal();
+      document.getElementById('order-visa-amount').value = total;
+      document.getElementById('order-paid-amount').value = '';
       recalcOrderTotals();
     }
 
     function setOrderPaidZero() {
       document.getElementById('order-paid-amount').value = 0;
+      document.getElementById('order-visa-amount').value = '';
       recalcOrderTotals();
     }
 
@@ -2143,8 +2269,12 @@
       const subtotal = getOrderSubtotal();
       const discount = getOrderDiscount();
       const totalAmount = getOrderGrandTotal();
-      const paidInput = document.getElementById('order-paid-amount').value;
-      const paidAmount = paidInput === '' ? 0 : Math.min(totalAmount, Math.max(0, parseFloat(paidInput) || 0));
+      const cashInput = parseFloat(document.getElementById('order-paid-amount').value);
+      const visaInput = parseFloat(document.getElementById('order-visa-amount').value);
+      const cashPaid = isNaN(cashInput) ? 0 : Math.min(totalAmount, Math.max(0, cashInput));
+      const visaAmount = isNaN(visaInput) ? 0 : Math.min(totalAmount - cashPaid, Math.max(0, visaInput));
+      const visaNote = visaAmount > 0 ? document.getElementById('order-visa-note').value.trim() : '';
+      const paidAmount = cashPaid + visaAmount;   // الإجمالي المدفوع (كاش + فيزا)
       const debtAdded = Math.max(0, totalAmount - paidAmount);
       const note = document.getElementById('order-note').value.trim();
       const todayStr = localDateISO();
@@ -2173,6 +2303,8 @@
         discount,
         totalAmount,
         paidAmount,
+        visaAmount,
+        visaNote,
         debtAdded,
         note
       };
@@ -2229,6 +2361,15 @@
       }
     }
 
+    let payMethod = 'cash';
+    function setPayMethod(m) {
+      payMethod = m === 'visa' ? 'visa' : 'cash';
+      const on = 'py-2.5 rounded-xl border-2 font-extrabold text-sm leading-tight ';
+      document.getElementById('pay-method-cash').className = on + (payMethod === 'cash' ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-600');
+      document.getElementById('pay-method-visa').className = on + (payMethod === 'visa' ? 'border-sky-600 bg-sky-600 text-white' : 'border-slate-200 bg-white text-slate-600');
+      document.getElementById('payment-visa-note').classList.toggle('hidden', payMethod !== 'visa');
+    }
+
     function savePayment() {
       const salonId = document.getElementById('payment-salon-select').value;
       const amount = parseFloat(document.getElementById('payment-amount').value);
@@ -2257,10 +2398,14 @@
         date: todayStr,
         timestamp: Date.now(),
         paidAmount: amount,
+        visaAmount: payMethod === 'visa' ? amount : 0,
+        visaNote: payMethod === 'visa' ? document.getElementById('payment-visa-note').value.trim() : '',
         note
       });
 
       saveAppData();
+      document.getElementById('payment-visa-note').value = '';
+      setPayMethod('cash');
       document.getElementById('payment-salon-select').value = '';
       document.getElementById('payment-amount').value = '';
       document.getElementById('payment-note').value = '';
@@ -2268,6 +2413,132 @@
 
       showToast(`تم تسجيل تحصيل ${formatMoney(amount)} ج.م بنجاح`);
       switchTab('dashboard');
+    }
+
+    // ==================== SAFE (الخزنة) ====================
+    function renderSafe() {
+      const dateEl = document.getElementById('safe-date');
+      const body = document.getElementById('safe-body');
+      if (!dateEl || !body) return;
+      if (!dateEl.value) dateEl.value = localDateISO();
+      const day = dateEl.value;
+      const m = n => formatMoney(n) + ' ج.م';
+      const salonName = id => { const x = appData.salons.find(z => z.id === id); return x ? esc(x.name) : 'صالون محذوف'; };
+      const supName = id => { const x = (appData.suppliers || []).find(z => z.id === id); return x ? esc(x.name) : 'مورد محذوف'; };
+      const timeOf = t => t.timestamp ? new Date(t.timestamp).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : '';
+      const byTime = (a, b) => (a.timestamp || 0) - (b.timestamp || 0);
+      const sum = (arr, f) => arr.reduce((a, t) => a + (Number(f(t)) || 0), 0);
+
+      const dayTxs = (appData.transactions || []).filter(t => t.date === day);
+      const orders = dayTxs.filter(t => t.type === 'order').sort(byTime);
+      const colls = dayTxs.filter(t => t.type === 'payment').sort(byTime);
+      const rets = dayTxs.filter(t => t.type === 'return' && Number(t.cashRefund) > 0).sort(byTime);
+      const purs = (appData.purchases || []).filter(t => t.date === day && Number(t.paidAmount) > 0).sort(byTime);
+
+      const cashOrders = sum(orders, txCash), visaOrders = sum(orders, txVisa);
+      const cashColl = sum(colls, txCash), visaColl = sum(colls, txVisa);
+      const totalCash = cashOrders + cashColl;
+      const totalVisa = visaOrders + visaColl;
+      const totalIn = totalCash + totalVisa;
+      const debtToday = sum(orders, t => t.debtAdded);
+      const salesToday = sum(orders, t => t.totalAmount);
+      const refunds = sum(rets, t => t.cashRefund);
+      const purchasesPaid = sum(purs, t => t.paidAmount);
+      const net = totalIn - purchasesPaid - refunds;
+
+      const isToday = day === localDateISO();
+      document.getElementById('safe-day-label').textContent = (isToday ? 'فلوس النهاردة' : 'فلوس يوم ' + day) + ` • ${orders.length} أوردر • ${colls.length} تحصيل • ${purs.length} حركة مشتريات`;
+
+      const chip = (txt, cls) => `<span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-lg ${cls}">${txt}</span>`;
+      const card = (title, right, inner, head = 'bg-slate-50 text-navy-900') => `
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between ${head}">
+            <h3 class="font-extrabold text-sm">${title}</h3><span class="text-xs font-extrabold">${right}</span>
+          </div>
+          <div class="divide-y divide-slate-100">${inner}</div>
+        </div>`;
+      const empty = txt => `<div class="p-5 text-center text-slate-400 text-xs font-bold">${txt}</div>`;
+      const tile = (label, val, sub, cls) => `
+        <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 text-center">
+          <span class="block text-[11px] font-bold text-slate-500">${label}</span>
+          <span class="block text-lg font-extrabold ${cls} mt-0.5">${val}</span>
+          <span class="block text-[10px] font-bold text-slate-400 mt-0.5">${sub}</span>
+        </div>`;
+
+      // ---- الداخل (أوردرات + تحصيل)
+      const inRows = orders.concat(colls).sort(byTime).map(t => {
+        const isOrder = t.type === 'order';
+        const c = txCash(t), v = txVisa(t);
+        return `
+        <div class="px-4 py-3 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-navy-900">${salonName(t.salonId)} ${chip(isOrder ? 'أوردر ' + m(t.totalAmount) : 'تحصيل', isOrder ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800')}</p>
+            <p class="text-[11px] font-bold text-slate-400 mt-0.5">${timeOf(t)}${t.note ? ' • ' + esc(t.note) : ''}</p>
+          </div>
+          <div class="shrink-0 flex flex-col items-end gap-1">
+            ${c > 0 ? chip('كاش ' + m(c), 'bg-primary-50 text-primary-700') : ''}
+            ${v > 0 ? chip('فيزا ' + m(v), 'bg-sky-50 text-sky-700') + (t.visaNote ? `<span class="text-[10px] font-bold text-slate-400">${esc(t.visaNote)}</span>` : '') : ''}
+            ${isOrder && Number(t.debtAdded) > 0 ? chip('آجل ' + m(t.debtAdded), 'bg-rose-50 text-rose-600') : ''}
+            ${c <= 0 && v <= 0 && !(isOrder && Number(t.debtAdded) > 0) ? chip('—', 'bg-slate-100 text-slate-500') : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      // ---- المشتريات اللي اتدفعت
+      const purRows = purs.map(t => {
+        const isPay = t.type === 'payment';
+        const items = (t.items || []).map(i => `${esc(i.name)} × ${i.qty}`).join('، ');
+        return `
+        <div class="px-4 py-3 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-navy-900">${supName(t.supplierId)} ${chip(isPay ? 'دفعة لمورد' : 'مشتريات ' + m(t.totalAmount), isPay ? 'bg-violet-100 text-violet-800' : 'bg-amber-100 text-amber-800')}</p>
+            ${items ? `<p class="text-xs font-semibold text-slate-600 mt-0.5 break-words">${items}</p>` : ''}
+            <p class="text-[11px] font-bold text-slate-400 mt-0.5">${timeOf(t)}${t.note ? ' • ' + esc(t.note) : ''}</p>
+          </div>
+          <div class="shrink-0 flex flex-col items-end gap-1">
+            ${chip('دفعت ' + m(t.paidAmount), 'bg-rose-50 text-rose-700')}
+            ${!isPay && Number(t.debtAdded) > 0 ? `<span class="text-[10px] font-bold text-amber-600">فاضل عليا ${m(t.debtAdded)}</span>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+
+      const retRows = rets.map(t => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-bold text-sm text-navy-900">${salonName(t.salonId)} ${chip('مرتجع', 'bg-teal-100 text-teal-800')}</p>
+            <p class="text-[11px] font-bold text-slate-400 mt-0.5">${timeOf(t)}</p>
+          </div>
+          ${chip('رجّعت كاش ' + m(t.cashRefund), 'bg-rose-50 text-rose-700')}
+        </div>`).join('');
+
+      const line = (l, v, cls = '') => `<div class="flex items-center justify-between ${cls}"><span>${l}</span><span>${v}</span></div>`;
+
+      body.innerHTML = `
+        <div class="bg-navy-900 text-white rounded-2xl p-4 shadow-md">
+          <span class="block text-xs font-bold text-slate-300">إجمالي الفلوس اللي دخلت (كاش + فيزا)</span>
+          <span class="block text-3xl font-extrabold mt-1">${m(totalIn)}</span>
+          <span class="block text-[11px] font-bold text-slate-300 mt-1">مبيعات اليوم ${m(salesToday)} • الباقي منها آجل ${m(debtToday)}</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          ${tile('كاش', m(totalCash), `أوردرات ${formatMoney(cashOrders)} • تحصيل ${formatMoney(cashColl)}`, 'text-primary-700')}
+          ${tile('فيزا', m(totalVisa), `أوردرات ${formatMoney(visaOrders)} • تحصيل ${formatMoney(visaColl)}`, 'text-sky-700')}
+          ${tile('آجل', m(debtToday), 'اتضاف على حسابات الصالونات', 'text-rose-600')}
+        </div>
+
+        ${card('المشتريات اللي دفعتها', m(purchasesPaid), purRows || empty('مفيش مشتريات اتدفعت في اليوم ده'), 'bg-amber-50 text-amber-800')}
+        ${rets.length ? card('مرتجعات رجّعتها كاش', m(refunds), retRows, 'bg-teal-50 text-teal-800') : ''}
+
+        <div class="bg-emerald-50/70 border-2 border-primary-100 rounded-2xl p-4 space-y-1.5 text-sm font-bold">
+          ${line('إجمالي الداخل (كاش + فيزا)', m(totalIn), 'text-navy-900')}
+          ${line('المشتريات', '-' + m(purchasesPaid), 'text-rose-600')}
+          ${refunds > 0 ? line('مرتجعات كاش', '-' + m(refunds), 'text-rose-600') : ''}
+          <div class="pt-2 mt-1 border-t border-primary-200">${line('الصافي', m(net), 'text-lg font-extrabold ' + (net < 0 ? 'text-rose-600' : 'text-primary-700'))}</div>
+        </div>
+
+        ${card('تفاصيل الداخل', (orders.length + colls.length) + ' حركة', inRows || empty('مفيش حركات دخول في اليوم ده'))}
+      `;
+      lucide.createIcons();
     }
 
     // ==================== 4. SALONS DIRECTORY & LEDGER ====================
@@ -2509,15 +2780,19 @@
                 </div>
                 <p class="text-xs text-slate-600 font-semibold leading-relaxed">${itemsSummary}</p>
                 ${tx.discount > 0 ? `<p class="text-xs font-extrabold text-violet-700">خصم ${formatMoney(tx.discount)} ج.م (قبل الخصم ${formatMoney(tx.subtotal)})</p>` : ''}
-                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+                <div class="grid ${txVisa(tx) > 0 ? 'grid-cols-4' : 'grid-cols-3'} gap-2 pt-2 border-t border-slate-100 text-center">
                   <div class="bg-slate-50 p-1.5 rounded-lg">
                     <span class="block text-[10px] text-slate-400 font-bold">الإجمالي</span>
                     <span class="text-xs font-extrabold text-navy-900">${formatMoney(tx.totalAmount)}</span>
                   </div>
                   <div class="bg-primary-50 p-1.5 rounded-lg">
                     <span class="block text-[10px] text-primary-600 font-bold">مدفوع كاش</span>
-                    <span class="text-xs font-extrabold text-primary-700">${formatMoney(tx.paidAmount)}</span>
+                    <span class="text-xs font-extrabold text-primary-700">${formatMoney(txCash(tx))}</span>
                   </div>
+                  ${txVisa(tx) > 0 ? `<div class="bg-sky-50 p-1.5 rounded-lg">
+                    <span class="block text-[10px] text-sky-600 font-bold">مدفوع فيزا</span>
+                    <span class="text-xs font-extrabold text-sky-700">${formatMoney(txVisa(tx))}</span>
+                  </div>` : ''}
                   <div class="bg-rose-50 p-1.5 rounded-lg">
                     <span class="block text-[10px] text-rose-500 font-bold">متبقي آجل</span>
                     <span class="text-xs font-extrabold text-rose-600">${formatMoney(tx.debtAdded)}</span>
@@ -2531,7 +2806,7 @@
               <div class="bg-emerald-50/70 rounded-2xl p-4 border border-emerald-200 flex items-center justify-between">
                 <div>
                   <span class="inline-flex items-center gap-1 text-xs font-extrabold text-primary-800">
-                    <i data-lucide="banknote" class="w-4 h-4 text-primary-600"></i> تحصيل نقدي / سداد
+                    <i data-lucide="banknote" class="w-4 h-4 text-primary-600"></i> ${txVisa(tx) > 0 ? 'تحصيل فيزا / سداد' : 'تحصيل نقدي / سداد'}${visaTag(tx)}
                   </span>
                   <p class="text-xs text-slate-500 mt-0.5">${tx.date} ${tx.note ? `• ${tx.note}` : ''}</p>
                 </div>
@@ -2961,6 +3236,393 @@
       saveAppData();
       closeModal('modal-purchase');
       showToast('تم تسجيل المشتريات');
+    }
+
+    // ==================== تصوير فاتورة المشتريات (OCR) ====================
+    let scanRows = [];
+    let scanWorker = null;
+    let scanBusyToken = 0;
+    const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+
+    function scanEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = window.__tessUrl || TESS_URL;
+        sc.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('no-tesseract'));
+        sc.onerror = () => reject(new Error('offline'));
+        document.head.appendChild(sc);
+      });
+    }
+
+    async function getScanWorker(onProgress) {
+      if (scanWorker) return scanWorker;
+      const T = await loadTesseract();
+      const opts = Object.assign({ logger: m => onProgress && onProgress(m) }, window.__tessOpts || {});
+      const w = await T.createWorker(['ara', 'eng'], 1, opts);
+      await w.setParameters({ tessedit_pageseg_mode: '3' });   // تحليل تلقائي للصفحة (مهم للجداول)
+      scanWorker = w;
+      return scanWorker;
+    }
+
+    // تجهيز الصورة: تكبير/تصغير + شيل الضل والإضاءة الغير متساوية + تعديل ميل الورقة
+    async function prepInvoiceImage(file) {
+      let bmp;
+      try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+      catch (e) {
+        bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+      }
+      const w0 = bmp.width, h0 = bmp.height;
+      const longest = Math.max(w0, h0);
+      const k = longest > 2400 ? 2400 / longest : (longest < 1600 ? Math.min(2.5, 1600 / longest) : 1);
+      const W = Math.round(w0 * k), H = Math.round(h0 * k);
+      const cv0 = document.createElement('canvas'); cv0.width = W; cv0.height = H;
+      cv0.getContext('2d').drawImage(bmp, 0, 0, W, H);
+      return prepFromCanvas(cropToPaper(cv0));
+    }
+
+    // لو الفاتورة متصورة على ترابيزة/خلفية، نقص الصورة على الورقة بس
+    function cropToPaper(cv) {
+      const W = cv.width, H = cv.height;
+      const sc = Math.min(1, 400 / Math.max(W, H));
+      const w = Math.max(20, Math.round(W * sc)), h = Math.max(20, Math.round(H * sc));
+      const t = document.createElement('canvas'); t.width = w; t.height = h;
+      const tx = t.getContext('2d', { willReadFrequently: true }); tx.drawImage(cv, 0, 0, w, h);
+      const dd = tx.getImageData(0, 0, w, h).data, g = new Uint8Array(w * h), hist = new Uint32Array(256);
+      for (let i = 0; i < w * h; i++) { g[i] = (dd[i * 4] * 0.299 + dd[i * 4 + 1] * 0.587 + dd[i * 4 + 2] * 0.114) | 0; hist[g[i]]++; }
+      // Otsu
+      let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+      let wB = 0, sB = 0, mx = 0, th = 128;
+      for (let i = 0; i < 256; i++) { wB += hist[i]; if (!wB) continue; const wF = w * h - wB; if (!wF) break; sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > mx) { mx = v; th = i; } }
+      const colF = new Float32Array(w), rowF = new Float32Array(h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (g[y * w + x] > th) { colF[x]++; rowF[y]++; }
+      const first = (arr, len) => { for (let i = 0; i < arr.length; i++) if (arr[i] / len > 0.5) return i; return 0; };
+      const last = (arr, len) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] / len > 0.5) return i; return arr.length - 1; };
+      const x0 = first(colF, h), x1 = last(colF, h), y0 = first(rowF, w), y1 = last(rowF, w);
+      const cw = x1 - x0, ch = y1 - y0;
+      // نقص بس لو الورقة واضحة وأصغر من الصورة بشكل ملحوظ
+      if (cw < w * 0.35 || ch < h * 0.35 || (cw > w * 0.94 && ch > h * 0.94)) return cv;
+      const ins = 0.012;
+      const rx = Math.round((x0 / w + ins) * W), ry = Math.round((y0 / h + ins) * H);
+      const rw = Math.round((cw / w - 2 * ins) * W), rh = Math.round((ch / h - 2 * ins) * H);
+      if (rw < 200 || rh < 200) return cv;
+      const out = document.createElement('canvas'); out.width = rw; out.height = rh;
+      out.getContext('2d').drawImage(cv, rx, ry, rw, rh, 0, 0, rw, rh);
+      return out;
+    }
+
+    function prepFromCanvas(cv) {
+      const W = cv.width, H = cv.height;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      const img = ctx.getImageData(0, 0, W, H), d = img.data, n = W * H;
+      const gray = new Float32Array(n);
+      for (let i = 0; i < n; i++) gray[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+
+      // خلفية الورقة (blur كبير) عشان نقسم عليها ونشيل الضل
+      const bw = Math.max(8, Math.round(W / 24)), bh = Math.max(8, Math.round(H / 24));
+      const sm = document.createElement('canvas'); sm.width = bw; sm.height = bh;
+      const sctx = sm.getContext('2d', { willReadFrequently: true });
+      const gc = document.createElement('canvas'); gc.width = W; gc.height = H;
+      const gctx = gc.getContext('2d'); const gi = gctx.createImageData(W, H);
+      for (let i = 0; i < n; i++) { gi.data[i * 4] = gi.data[i * 4 + 1] = gi.data[i * 4 + 2] = gray[i]; gi.data[i * 4 + 3] = 255; }
+      gctx.putImageData(gi, 0, 0);
+      sctx.drawImage(gc, 0, 0, bw, bh);
+      // أقصى قيمة محلية (الورق الفاتح) بدل المتوسط، عشان الحبر الغامق ما يأثرش
+      const sd = sctx.getImageData(0, 0, bw, bh).data;
+      const bg = new Float32Array(bw * bh);
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+        let m = 0;
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(bh - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(bw - 1, x + 1); xx++) m = Math.max(m, sd[(yy * bw + xx) * 4]);
+        bg[y * bw + x] = Math.max(60, m);
+      }
+      const bgc = document.createElement('canvas'); bgc.width = bw; bgc.height = bh;
+      const bctx = bgc.getContext('2d'); const bi = bctx.createImageData(bw, bh);
+      for (let i = 0; i < bw * bh; i++) { bi.data[i * 4] = bi.data[i * 4 + 1] = bi.data[i * 4 + 2] = bg[i]; bi.data[i * 4 + 3] = 255; }
+      bctx.putImageData(bi, 0, 0);
+      const bigc = document.createElement('canvas'); bigc.width = W; bigc.height = H;
+      const bigx = bigc.getContext('2d', { willReadFrequently: true });
+      bigx.imageSmoothingEnabled = true; bigx.imageSmoothingQuality = 'high';
+      bigx.drawImage(bgc, 0, 0, W, H);
+      const bgd = bigx.getImageData(0, 0, W, H).data;
+      const norm = new Float32Array(n);
+      const hist = new Uint32Array(256);
+      for (let i = 0; i < n; i++) {
+        let v = gray[i] / Math.max(40, bgd[i * 4]) * 255; v = v < 0 ? 0 : v > 255 ? 255 : v;
+        norm[i] = v; hist[v | 0]++;
+      }
+      let lo = 0, acc = 0;
+      while (lo < 200 && (acc += hist[lo]) < n * 0.01) lo++;
+      const hi = 235, span = Math.max(40, hi - lo);
+      for (let i = 0; i < n; i++) {
+        let v = ((norm[i] - lo) / span) * 255; v = v < 0 ? 0 : v > 255 ? 255 : v;
+        d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; d[i * 4 + 3] = 255;
+        norm[i] = v;
+      }
+      // مسح خطوط الجداول الطويلة (بتلخبط القراءة وبتخلي الأرقام الصغيرة تضيع)
+      const erase = (x, y) => { const i = y * W + x; if (norm[i] < 200) { norm[i] = 255; d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 255; } };
+      const minH = Math.round(W * 0.2);
+      for (let y = 0; y < H; y++) {
+        let run = 0;
+        for (let x = 0; x <= W; x++) {
+          const dark = x < W && norm[y * W + x] < 150;
+          if (dark) run++;
+          else { if (run >= minH) for (let xx = x - run; xx < x; xx++) for (let dy = -1; dy <= 1; dy++) if (y + dy >= 0 && y + dy < H) erase(xx, y + dy); run = 0; }
+        }
+      }
+      const minV = Math.round(H * 0.12);
+      for (let x = 0; x < W; x++) {
+        let run = 0;
+        for (let y = 0; y <= H; y++) {
+          const dark = y < H && norm[y * W + x] < 150;
+          if (dark) run++;
+          else { if (run >= minV) for (let yy = y - run; yy < y; yy++) for (let dx = -1; dx <= 1; dx++) if (x + dx >= 0 && x + dx < W) erase(x + dx, yy); run = 0; }
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // تعديل الميل: نجرب زوايا صغيرة ونختار اللي سطورها أوضح
+      const pts = [];
+      const step = Math.max(1, Math.round(Math.sqrt(n / 40000)));
+      for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) if (norm[y * W + x] < 110) pts.push(x, y);
+      let best = 0, bestScore = -1;
+      if (pts.length > 400) {
+        for (let a = -7; a <= 7.01; a += 0.5) {
+          const t = a * Math.PI / 180, sn = Math.sin(t), cs = Math.cos(t);
+          const bins = new Float32Array(H * 2 + 4);
+          for (let q = 0; q < pts.length; q += 2) { const yy = Math.round(-pts[q] * sn + pts[q + 1] * cs) + H; if (yy >= 0 && yy < bins.length) bins[yy]++; }
+          let sum = 0, sq = 0; for (let q = 0; q < bins.length; q++) { sum += bins[q]; sq += bins[q] * bins[q]; }
+          const mean = sum / bins.length, score = sq / bins.length - mean * mean;
+          if (score > bestScore) { bestScore = score; best = a; }
+        }
+      }
+      if (Math.abs(best) < 0.4) return cv;
+      const t = best * Math.PI / 180;
+      const rw = Math.round(Math.abs(W * Math.cos(t)) + Math.abs(H * Math.sin(t))), rh = Math.round(Math.abs(W * Math.sin(t)) + Math.abs(H * Math.cos(t)));
+      const out = document.createElement('canvas'); out.width = rw; out.height = rh;
+      const octx = out.getContext('2d');
+      octx.fillStyle = '#fff'; octx.fillRect(0, 0, rw, rh);
+      octx.translate(rw / 2, rh / 2); octx.rotate(t); octx.drawImage(cv, -W / 2, -H / 2);
+      return out;
+    }
+
+    const SCAN_SKIP = /(اجمالي|إجمالي|الاجمالي|الإجمالي|مجموع|المجموع|المدفوع|الباقي|المتبقي|المطلوب|خصم|ضريبة|ضريبه|فاتورة|فاتوره|تليفون|هاتف|موبايل|محمول|العنوان|التاريخ|اسم العميل|السيد|السادة|كشف|total|subtotal|invoice|tax|vat|discount|change|cash|tel|phone|date|qty|price|amount|description)/i;
+
+    // ندمج كلمات القراءتين: الأساس الأولى، ونضيف أرقام التانية اللي مكانها فاضي في الأولى
+    function mergeWordSets(base, extra) {
+      const ok = w => w && String(w.text || '').trim() && w.bbox;
+      const out = base.filter(ok);
+      extra.filter(ok).forEach(w => {
+        if (!/^[0-9\u0660-\u0669\u06F0-\u06F9.,]+$/.test(String(w.text).trim())) return;
+        const cx = (w.bbox.x0 + w.bbox.x1) / 2, cy = (w.bbox.y0 + w.bbox.y1) / 2;
+        const covered = out.some(b => cx >= b.bbox.x0 - 2 && cx <= b.bbox.x1 + 2 && cy >= b.bbox.y0 - 2 && cy <= b.bbox.y1 + 2);
+        if (!covered) out.push(w);
+      });
+      return out;
+    }
+
+    // نرجّع الكلمات المقروءة لسطور بحسب مكانها في الصورة (أدق من النص الخام في الجداول)
+    function wordsToText(words) {
+      const ws = (words || []).filter(w => w && String(w.text || '').trim() && w.bbox);
+      if (!ws.length) return '';
+      const hs = ws.map(w => w.bbox.y1 - w.bbox.y0).sort((x, y) => x - y);
+      const tolY = Math.max(6, hs[Math.floor(hs.length / 2)] * 0.6);
+      const items = ws.map(w => ({ t: String(w.text).trim(), x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2 })).sort((p, q) => p.y - q.y);
+      const lines = [];
+      items.forEach(it => {
+        const ln = lines.find(l => Math.abs(l.y - it.y) <= tolY);
+        if (ln) { ln.items.push(it); ln.y = (ln.y * (ln.items.length - 1) + it.y) / ln.items.length; }
+        else lines.push({ y: it.y, items: [it] });
+      });
+      return lines.sort((p, q) => p.y - q.y).map(l => {
+        const wordsOnly = l.items.filter(i => /[A-Za-z\u0600-\u06FF]/.test(i.t));
+        const ar = wordsOnly.filter(i => /[\u0600-\u06FF]/.test(i.t)).length;
+        const rtl = ar > 0 && ar >= wordsOnly.length / 2;
+        return l.items.sort((p, q) => rtl ? q.x - p.x : p.x - q.x).map(i => i.t).join(' ');
+      }).join('\n');
+    }
+
+    function parseInvoiceText(text) {
+      const toEn = t => t.replace(/[٠-٩]/g, c => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, c => String(c.charCodeAt(0) - 0x6F0)).replace(/٫/g, '.').replace(/٬/g, ',');
+      const rows = [];
+      String(text || '').split(/\r?\n/).forEach(raw => {
+        let line = toEn(raw).replace(/[‎‏‪-‮]/g, '').trim();
+        if (line.length < 3) return;
+        if (SCAN_SKIP.test(line)) return;
+        if (/\d{1,4}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*\d{1,4}/.test(line)) return;   // سطر تاريخ
+        line = line.replace(/(\d),(?=\d{3}\b)/g, '$1');
+        const nums = (line.match(/\d+(?:\.\d+)?/g) || []).map(Number);
+        if (!nums.length) return;
+        let name = line.replace(/\d+(?:\.\d+)?/g, ' ').replace(/ج\.?\s?م|جنيه|جنية|EGP|LE\b/gi, ' ')
+          .replace(/[|×xX*:;=_\-–—\\\/()\[\]{}<>«»"'`~^#@!?؟،,.ـ]+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (name.replace(/[^ء-يa-zA-Z]/g, '').length < 2) return;
+        let qty = 1, price = null;
+        const tol = t => Math.max(1, t * 0.02);
+        if (nums.length >= 3) {
+          const last = nums.slice(-3);
+          let hit = null;
+          for (let i = 0; i < 3 && !hit; i++) for (let j = 0; j < 3 && !hit; j++) {
+            if (i === j) continue;
+            const kk = 3 - i - j;
+            if (Math.abs(last[i] * last[j] - last[kk]) <= tol(last[kk]) && last[kk] > 0) hit = [last[i], last[j]];
+          }
+          if (hit) { qty = Math.min(hit[0], hit[1]); price = Math.max(hit[0], hit[1]); }
+          else { qty = last[0]; price = last[1]; }
+        } else if (nums.length === 2) {
+          const [a, b] = nums, sm = Math.min(a, b), bg = Math.max(a, b);
+          if (sm > 50 && sm > 0 && bg % sm === 0 && bg / sm >= 2 && bg / sm <= 200) { price = sm; qty = bg / sm; }   // سعر + إجمالي والكمية ضاعت
+          else if (Number.isInteger(sm) && sm >= 1 && sm <= 200 && bg > sm) { qty = sm; price = bg; } else { qty = 1; price = b; }
+        } else { qty = 1; price = nums[0]; }
+        rows.push({ name, qty: qty > 0 ? qty : 1, price });
+      });
+      return rows;
+    }
+
+    function scanMatch(r) {
+      const exact = findProductByName(r.name);
+      r.saved = !!exact;
+      if (exact) {
+        r.name = exact.name;
+        if ((r.price === null || r.price === '' || isNaN(Number(r.price))) && exact.cost !== null && exact.cost !== undefined && !isNaN(Number(exact.cost))) r.price = Number(exact.cost);
+        r.similar = null;
+      } else {
+        const sim = findSimilarProducts(r.name, 1)[0];
+        r.similar = sim ? sim.name : null;
+      }
+    }
+
+    function scanStatusChip(r) {
+      if (r.saved) return '<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 rounded-full px-2 py-0.5">صنف محفوظ</span>';
+      let h = '<span class="text-[10px] font-extrabold bg-sky-100 text-sky-800 rounded-full px-2 py-0.5">صنف جديد</span>';
+      if (r.similar) h += ` <button type="button" onclick="scanUseSimilar(this.dataset.i)" data-i="${scanRows.indexOf(r)}" class="text-[10px] font-extrabold bg-amber-100 text-amber-800 rounded-full px-2 py-0.5">تقصد: ${scanEsc(r.similar)}؟</button>`;
+      return h;
+    }
+
+    function renderScanRows() {
+      document.getElementById('scan-rows').innerHTML = scanRows.map((r, i) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 space-y-1.5" data-row="${i}">
+          <div class="flex items-center gap-2">
+            <input type="text" value="${scanEsc(r.name)}" oninput="scanEdit(${i},'name',this.value)" placeholder="اسم الصنف" class="flex-1 min-w-0 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold outline-none" />
+            <button type="button" onclick="scanRemove(${i})" class="text-rose-500 font-extrabold px-1.5">✕</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2 items-center">
+            <input type="number" min="0" step="any" value="${r.qty}" oninput="scanEdit(${i},'qty',this.value)" placeholder="الكمية" class="bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm font-bold outline-none" />
+            <input type="number" min="0" step="any" value="${r.price === null || isNaN(r.price) ? '' : r.price}" oninput="scanEdit(${i},'price',this.value)" placeholder="سعر الوحدة" class="${(r.price === null || r.price === '' || isNaN(r.price)) ? 'border-rose-400' : 'border-slate-300'} bg-white border rounded-lg px-2 py-2 text-sm font-bold outline-none" />
+            <div class="text-sm font-extrabold text-navy-900 text-center" id="scan-line-${i}">${formatMoney((Number(r.qty) || 0) * (Number(r.price) || 0))}</div>
+          </div>
+          <div id="scan-chip-${i}" class="flex flex-wrap gap-1">${scanStatusChip(r)}</div>
+        </div>`).join('') || '<div class="p-4 text-center text-slate-500 text-sm font-bold">مقدرتش أقرا أصناف من الصورة. جرّب صورة أوضح (إضاءة كويسة، الفاتورة مفرودة) أو ضيف الأصناف بإيدك.</div>';
+      updateScanTotals();
+    }
+
+    function updateScanTotals() {
+      const t = scanRows.reduce((a, r) => a + (Number(r.qty) || 0) * (Number(r.price) || 0), 0);
+      document.getElementById('scan-total').textContent = formatMoney(t);
+      const ok = scanRows.filter(scanRowValid).length;
+      document.getElementById('scan-confirm').textContent = ok ? `ضيف ${ok} صنف للمشتريات` : 'ضيف للمشتريات';
+    }
+
+    function scanRowValid(r) { return String(r.name || '').trim() && Number(r.qty) > 0 && r.price !== null && r.price !== '' && !isNaN(Number(r.price)) && Number(r.price) >= 0; }
+
+    function scanEdit(i, field, val) {
+      const r = scanRows[i]; if (!r) return;
+      if (field === 'name') { r.name = val; scanMatch(r); const c = document.getElementById('scan-chip-' + i); if (c) c.innerHTML = scanStatusChip(r); }
+      else r[field] = val === '' ? (field === 'price' ? null : '') : Number(val);
+      const l = document.getElementById('scan-line-' + i);
+      if (l) l.textContent = formatMoney((Number(r.qty) || 0) * (Number(r.price) || 0));
+      updateScanTotals();
+    }
+    function scanRemove(i) { scanRows.splice(i, 1); renderScanRows(); }
+    function scanAddEmptyRow() { const r = { name: '', qty: 1, price: null, saved: false, similar: null }; scanRows.push(r); renderScanRows(); }
+    function scanUseSimilar(i) {
+      const r = scanRows[Number(i)]; if (!r || !r.similar) return;
+      r.name = r.similar; scanMatch(r); renderScanRows();
+    }
+
+    function closeScanModal() { scanBusyToken++; closeModal('modal-scan'); }
+
+    async function onInvoiceFile(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      const token = ++scanBusyToken;
+      const status = document.getElementById('scan-status');
+      const bar = document.getElementById('scan-bar');
+      const barWrap = document.getElementById('scan-bar-wrap');
+      document.getElementById('scan-preview').src = URL.createObjectURL(file);
+      document.getElementById('scan-result').classList.add('hidden');
+      document.getElementById('scan-confirm').classList.add('hidden');
+      barWrap.classList.remove('hidden'); bar.style.width = '3%';
+      status.textContent = 'جاري تجهيز الصورة...';
+      document.getElementById('modal-scan').classList.remove('hidden');
+      try {
+        const cv = await prepInvoiceImage(file);
+        if (token !== scanBusyToken) return;
+        status.textContent = scanWorker ? 'جاري قراءة الفاتورة...' : 'تحميل محرك القراءة (أول مرة بياخد وقت، محتاج نت)...';
+        const worker = await getScanWorker(m => {
+          if (token !== scanBusyToken) return;
+          if (m.status === 'recognizing text') { status.textContent = 'جاري قراءة الفاتورة...'; bar.style.width = (30 + Math.round(m.progress * 70)) + '%'; }
+          else if (m.progress != null) { bar.style.width = Math.max(3, Math.round(m.progress * 30)) + '%'; }
+        });
+        if (token !== scanBusyToken) return;
+        status.textContent = 'جاري قراءة الفاتورة...';
+        const out = await worker.recognize(cv);
+        if (token !== scanBusyToken) return;
+        // قراءة تانية بنمط "نص متفرق" بتلقط الأرقام اللي الأولى بتفوتها في أعمدة الجداول
+        let words = (out && out.data && out.data.words) || [];
+        try {
+          status.textContent = 'بدقق على الأرقام...';
+          for (const mode of ['6', '11']) {   // نمط الكتلة بيلقط الأرقام المفردة، والمتفرق بيلقط الباقي
+            await worker.setParameters({ tessedit_pageseg_mode: mode });
+            const o2 = await worker.recognize(cv);
+            words = mergeWordSets(words, (o2 && o2.data && o2.data.words) || []);
+          }
+          await worker.setParameters({ tessedit_pageseg_mode: '3' });
+        } catch (eS) { try { await worker.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e0) {} }
+        if (token !== scanBusyToken) return;
+        let byWords = wordsToText(words);
+        let text = byWords || (out && out.data && out.data.text) || '';
+        scanRows = parseInvoiceText(text);
+        if (scanRows.length < 2) {   // محاولة تانية بنمط تقسيم مختلف
+          status.textContent = 'محاولة تانية للقراءة...';
+          try {
+            await worker.setParameters({ tessedit_pageseg_mode: '4' });
+            const out2 = await worker.recognize(cv);
+            const t2 = wordsToText(out2 && out2.data && out2.data.words) || (out2 && out2.data && out2.data.text) || '';
+            const r2 = parseInvoiceText(t2);
+            if (r2.length > scanRows.length) { scanRows = r2; text = t2; }
+          } catch (e2) {}
+          try { await worker.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e3) {}
+          if (token !== scanBusyToken) return;
+        }
+        scanRows.forEach(scanMatch);
+        document.getElementById('scan-raw').textContent = text || '(مفيش نص)';
+        renderScanRows();
+        barWrap.classList.add('hidden');
+        status.textContent = scanRows.length ? `لقيت ${scanRows.length} صنف. راجعهم:` : 'مقدرتش أقرا أصناف';
+        document.getElementById('scan-result').classList.remove('hidden');
+        document.getElementById('scan-confirm').classList.toggle('hidden', false);
+      } catch (e) {
+        if (token !== scanBusyToken) return;
+        barWrap.classList.add('hidden');
+        status.textContent = (e && e.message === 'offline') ? 'محتاج اتصال بالنت عشان أقرا الفاتورة أول مرة' : 'حصلت مشكلة في قراءة الصورة، جرّب صورة تانية';
+        scanWorker = null;
+        console.warn('invoice-scan', e);
+      }
+    }
+
+    function confirmScanRows() {
+      const good = scanRows.filter(scanRowValid);
+      if (!good.length) { showToast('مفيش أصناف صالحة. اكتب الاسم والكمية والسعر'); return; }
+      const skipped = scanRows.length - good.length;
+      good.forEach(r => {
+        const prod = findProductByName(r.name);
+        purchaseItems.push({ name: prod ? prod.name : String(r.name).trim(), qty: Number(r.qty), price: Number(r.price) });
+      });
+      renderPurchaseItems();
+      closeScanModal();
+      showToast(`اتضاف ${good.length} صنف لقايمة المشتريات` + (skipped ? ` (وتجاهلت ${skipped} ناقصين)` : '') + '، راجعهم واضغط حفظ');
     }
 
     // --- Add / edit supplier
@@ -3880,7 +4542,8 @@
       document.getElementById('orders-summary').innerHTML =
         tile('عدد الأوردرات', orders.length, 'text-navy-900') +
         tile('إجمالي المبيعات', formatMoney(sum('totalAmount')) + ' ج.م', 'text-navy-900') +
-        tile('مدفوع كاش', formatMoney(sum('paidAmount')) + ' ج.م', 'text-primary-700') +
+        tile('مدفوع كاش', formatMoney(orders.reduce((a, t) => a + txCash(t), 0)) + ' ج.م', 'text-primary-700') +
+        tile('مدفوع فيزا', formatMoney(orders.reduce((a, t) => a + txVisa(t), 0)) + ' ج.م', 'text-sky-700') +
         tile('آجل', formatMoney(sum('debtAdded')) + ' ج.م', 'text-rose-600');
 
       if (!orders.length) {
@@ -3905,7 +4568,7 @@
           const disc = Number(t.discount) > 0 ? `<p class="text-xs font-extrabold text-violet-700">خصم ${formatMoney(t.discount)} ج.م</p>` : '';
           const badge = Number(t.debtAdded) > 0
             ? `<span class="inline-block text-[11px] font-extrabold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-lg">آجل ${formatMoney(t.debtAdded)}</span>`
-            : `<span class="inline-block text-[11px] font-extrabold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-lg">كاش بالكامل</span>`;
+            : `<span class="inline-block text-[11px] font-extrabold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-lg">${paidFullLabel(t)}</span>`;
           const btn = (fn, icon, label, cls) => `<button onclick="${fn}('${t.id}')" class="${cls} text-[11px] font-extrabold py-2 rounded-lg flex flex-col items-center gap-0.5"><i data-lucide="${icon}" class="w-4 h-4"></i><span>${label}</span></button>`;
           return `
             <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs space-y-2.5">
@@ -3968,7 +4631,8 @@
           ${disc > 0 ? row('الإجمالي قبل الخصم', formatMoney(sub) + ' ج.م') : ''}
           ${disc > 0 ? row('الخصم', '-' + formatMoney(disc) + ' ج.م', 'text-violet-700') : ''}
           ${row('إجمالي الأوردر', formatMoney(tx.totalAmount) + ' ج.م', 'text-navy-900 text-base')}
-          ${row('مدفوع كاش', formatMoney(tx.paidAmount) + ' ج.م', 'text-primary-700')}
+          ${row('مدفوع كاش', formatMoney(txCash(tx)) + ' ج.م', 'text-primary-700')}
+          ${txVisa(tx) > 0 ? row('مدفوع فيزا' + (tx.visaNote ? ' (' + esc(tx.visaNote) + ')' : ''), formatMoney(txVisa(tx)) + ' ج.م', 'text-sky-700') : ''}
           ${row('متبقي آجل', formatMoney(tx.debtAdded) + ' ج.م', 'text-rose-600')}
         </div>
         ${tx.note ? `<p class="text-xs text-slate-600 bg-slate-50 rounded-xl px-3 py-2"><b>ملاحظة:</b> ${esc(tx.note)}</p>` : ''}
@@ -3995,7 +4659,7 @@
       (tx.items || []).forEach(i => { msg += `• ${i.name} × ${i.qty} × ${formatMoney(i.price)} = ${formatMoney((Number(i.qty) || 0) * (Number(i.price) || 0))}\n`; });
       msg += `------------------------\n`;
       if (disc > 0) msg += `الإجمالي قبل الخصم: ${formatMoney(ordSubtotal(tx))} ج.م\nالخصم: ${formatMoney(disc)} ج.م\n`;
-      msg += `*الإجمالي: ${formatMoney(tx.totalAmount)} ج.م*\nمدفوع كاش: ${formatMoney(tx.paidAmount)} ج.م\nمتبقي آجل: ${formatMoney(tx.debtAdded)} ج.م`;
+      msg += `*الإجمالي: ${formatMoney(tx.totalAmount)} ج.م*\nمدفوع كاش: ${formatMoney(txCash(tx))} ج.م\n${txVisa(tx) > 0 ? `مدفوع فيزا${tx.visaNote ? ' (' + tx.visaNote + ')' : ''}: ${formatMoney(txVisa(tx))} ج.م\n` : ''}متبقي آجل: ${formatMoney(tx.debtAdded)} ج.م`;
       if (tx.note) msg += `\nملاحظة: ${tx.note}`;
       const fallback = () => {
         const ta = document.createElement('textarea');
@@ -4080,7 +4744,9 @@
       document.getElementById('oe-salon').value = tx.salonId;
       document.getElementById('oe-date').value = tx.date || localDateISO();
       document.getElementById('oe-discount').value = Number(tx.discount) > 0 ? tx.discount : '';
-      document.getElementById('oe-paid').value = tx.paidAmount;
+      document.getElementById('oe-paid').value = txCash(tx);
+      document.getElementById('oe-visa').value = txVisa(tx) > 0 ? txVisa(tx) : '';
+      document.getElementById('oe-visa-note').value = tx.visaNote || '';
       document.getElementById('oe-note').value = tx.note || '';
       document.getElementById('oe-add-preset').innerHTML = '<option value="">+ إضافة صنف محفوظ</option>' +
         appData.products.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
@@ -4169,9 +4835,13 @@
       const discRaw = parseFloat(document.getElementById('oe-discount').value);
       const discount = isNaN(discRaw) || discRaw <= 0 ? 0 : Math.min(discRaw, subtotal);
       const total = subtotal - discount;
-      const paidRaw = parseFloat(document.getElementById('oe-paid').value);
-      const paid = isNaN(paidRaw) || paidRaw < 0 ? 0 : Math.min(paidRaw, total);
-      return { lineOf, subtotal, discount, total, paid, debt: Math.max(0, total - paid), paidClamped: !isNaN(paidRaw) && paidRaw > total };
+      const cashRaw = parseFloat(document.getElementById('oe-paid').value);
+      const visaRaw = parseFloat(document.getElementById('oe-visa').value);
+      const cash = isNaN(cashRaw) || cashRaw < 0 ? 0 : Math.min(cashRaw, total);
+      const visa = isNaN(visaRaw) || visaRaw < 0 ? 0 : Math.min(visaRaw, total - cash);
+      const paid = cash + visa;
+      const asked = (isNaN(cashRaw) ? 0 : Math.max(0, cashRaw)) + (isNaN(visaRaw) ? 0 : Math.max(0, visaRaw));
+      return { lineOf, subtotal, discount, total, cash, visa, paid, debt: Math.max(0, total - paid), paidClamped: asked > total + 1e-9 };
     }
 
     function oeRecalc() {
@@ -4185,6 +4855,7 @@
       document.getElementById('oe-totals').innerHTML =
         (c.discount > 0 ? row('قبل الخصم', formatMoney(c.subtotal) + ' ج.م') + row('الخصم', '-' + formatMoney(c.discount) + ' ج.م', 'text-violet-700') : '') +
         row('إجمالي الأوردر', formatMoney(c.total) + ' ج.م', 'text-navy-900 text-base') +
+        (c.visa > 0 ? row('مدفوع فيزا', formatMoney(c.visa) + ' ج.م', 'text-sky-700') : '') +
         row('متبقي آجل', formatMoney(c.debt) + ' ج.م', 'text-rose-600') +
         (c.paidClamped ? '<p class="text-[11px] text-amber-700">المدفوع أكبر من الإجمالي، هيتسجل بقيمة الإجمالي</p>' : '');
     }
@@ -4229,8 +4900,12 @@
       const discRaw = parseFloat(document.getElementById('oe-discount').value);
       const discount = isNaN(discRaw) || discRaw <= 0 ? 0 : Math.min(discRaw, subtotal);
       const totalAmount = subtotal - discount;
-      const paidRaw = parseFloat(document.getElementById('oe-paid').value);
-      const paidAmount = isNaN(paidRaw) || paidRaw < 0 ? 0 : Math.min(paidRaw, totalAmount);
+      const cashRaw = parseFloat(document.getElementById('oe-paid').value);
+      const visaRaw = parseFloat(document.getElementById('oe-visa').value);
+      const cashPaid = isNaN(cashRaw) || cashRaw < 0 ? 0 : Math.min(cashRaw, totalAmount);
+      const visaAmount = isNaN(visaRaw) || visaRaw < 0 ? 0 : Math.min(visaRaw, totalAmount - cashPaid);
+      const visaNote = visaAmount > 0 ? document.getElementById('oe-visa-note').value.trim() : '';
+      const paidAmount = cashPaid + visaAmount;
       const debtAdded = Math.max(0, totalAmount - paidAmount);
 
       const old = JSON.parse(JSON.stringify(tx));
@@ -4248,6 +4923,8 @@
       tx.discount = discount;
       tx.totalAmount = totalAmount;
       tx.paidAmount = paidAmount;
+      tx.visaAmount = visaAmount;
+      tx.visaNote = visaNote;
       tx.debtAdded = debtAdded;
       tx.note = document.getElementById('oe-note').value.trim();
 
